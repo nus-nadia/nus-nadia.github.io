@@ -1,0 +1,62 @@
+# Regenerates sitemap.xml from the pages present in the repo.
+#
+# Manual-only for now: there is deliberately no push or schedule trigger, so
+# this never fires on its own. Run it from the Actions tab after adding or
+# removing a page. To automate it later, uncomment the schedule block below.
+name: Update sitemap
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Show the sitemap that would be written without committing"
+        type: boolean
+        required: false
+        default: false
+
+  # schedule:
+  #   # 02:00 UTC every Monday = 10:00 Singapore time, an hour after the
+  #   # publications fetcher, so new pages are picked up in the same window.
+  #   - cron: "0 2 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "sitemap"
+  cancel-in-progress: false
+
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # lastmod is read from each file's last commit, so the full history
+          # has to be present -- a shallow clone yields no dates.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate sitemap
+        run: python3 scripts/generate_sitemap.py
+
+      - name: Show result
+        run: cat sitemap.xml
+
+      - name: Commit if changed
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          if git diff --quiet -- sitemap.xml; then
+            echo "sitemap.xml unchanged - nothing to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          git commit -m "Update sitemap.xml [automated]"
+          git push

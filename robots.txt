@@ -1,0 +1,10 @@
+# https://nus-nadia.github.io/robots.txt
+User-agent: *
+Allow: /
+
+# Scaffolding for new member pages, not a real profile. Also stripped from the
+# deploy artifact by .github/workflows/static.yml, so it should already 404.
+Disallow: /people/individual_profile_template/
+Disallow: /people/individual_profile_template.html
+
+Sitemap: https://nus-nadia.github.io/sitemap.xml
