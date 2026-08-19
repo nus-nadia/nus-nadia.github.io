@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 — Page Not Found | NADIA</title>
+<!-- A 404 is served at arbitrary URL depths, so every path here is absolute. -->
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icons/favicon-96x96.png" sizes="96x96" />
+<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+<link rel="shortcut icon" href="/icons/favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #0f0522; }
+  a { color: #c084fc; text-decoration: none; }
+  a:hover { color: #ec4899; }
+
+  .nav-link { color: #b7abd0; }
+  .nav-link:hover { color: #ffffff; }
+
+  .btn-primary { background: #a855f7; color: #ffffff; transition: background 300ms ease; }
+  .btn-primary:hover { background: #9333ea; color: #ffffff; }
+
+  .btn-secondary { border: 1px solid rgba(168, 85, 247, 0.35); color: #e9e3f5;
+                   transition: border-color 300ms ease, color 300ms ease; }
+  .btn-secondary:hover { border-color: #ec4899; color: #ffffff; }
+
+  .mail-link { color: #c084fc; border-bottom: 1px solid rgba(192, 132, 252, 0.4); }
+  .mail-link:hover { color: #ec4899; }
+
+  @media (max-width: 640px) {
+    .site-header { flex-direction: column; gap: 16px; padding: 20px 24px; }
+    .site-nav { gap: 18px; flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div style="position: relative; min-height: 100vh; background: #0f0522; font-family: 'DM Sans', system-ui, sans-serif; color: #e9e3f5; overflow: hidden; display: flex; flex-direction: column;">
+  <canvas id="starfield" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;"></canvas>
+  <div style="position: absolute; top: -20%; left: 50%; transform: translateX(-50%); width: 1100px; max-width: 100%; height: 700px; background: radial-gradient(ellipse at center, rgba(168,85,247,0.28) 0%, rgba(236,72,153,0.10) 45%, rgba(15,5,34,0) 72%); pointer-events: none;"></div>
+
+  <header class="site-header" style="position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 40px; max-width: 1200px; width: 100%; box-sizing: border-box; margin: 0 auto;">
+    <a href="/" style="display: flex; align-items: center; gap: 12px;">
+      <img src="/logos/nadia-mark.webp" alt="" width="22" height="40" style="height: 40px; width: auto; display: block;">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.02em; color: #ffffff;">NADIA</span>
+    </a>
+    <nav class="site-nav" style="display: flex; align-items: center; gap: 28px; font-size: 15px;">
+      <a href="/about/" class="nav-link">About</a>
+      <a href="/people/" class="nav-link">People</a>
+      <a href="/publications/" class="nav-link">Publications</a>
+      <a href="/outreach/" class="nav-link">Outreach</a>
+    </nav>
+  </header>
+
+  <main style="position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 64px 24px 96px; max-width: 760px; margin: 0 auto;">
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); border-radius: 9999px; padding: 7px 16px;">Signal Lost</span>
+
+    <div aria-hidden="true" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(96px, 18vw, 200px); line-height: 0.9; letter-spacing: -0.04em; margin: 32px 0 0; background: linear-gradient(135deg, #fbbf24 0%, #ec4899 50%, #9333ea 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #ec4899;">404</div>
+
+    <h1 style="font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.2; letter-spacing: -0.02em; color: #ffffff; margin: 24px 0 0;">This page is outside our field of view</h1>
+
+    <p style="font-size: 17px; line-height: 1.65; color: #b7abd0; margin: 16px 0 0; max-width: 520px; text-wrap: pretty;">The address you requested does not resolve to anything on the NADIA site. It may have moved, or the link may be incomplete.</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 40px 0 0;">
+      <a href="/" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 8px; font-weight: 500; font-size: 15px;">Return to homepage</a>
+      <a href="/about/" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 8px; font-weight: 500; font-size: 15px;">Browse research areas</a>
+    </div>
+
+    <p style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #7c6f99; margin: 48px 0 0;">Still lost? Write to <a href="mailto:nadialab@nus.edu.sg" class="mail-link">nadialab@nus.edu.sg</a></p>
+  </main>
+
+  <footer style="position: relative; z-index: 2; border-top: 1px solid rgba(168,85,247,0.15); padding: 22px 40px; text-align: center; font-size: 13px; color: #7c6f99;">NUS AI, Data Science and Informatics in Astronomy · Department of Physics, National University of Singapore</footer>
+</div>
+
+<script>
+// Starfield, ported from the Claude Design component to plain canvas.
+// Honours prefers-reduced-motion: stars are painted once, with no animation
+// loop, for anyone who has asked the OS to reduce motion.
+(function () {
+    var canvas = document.getElementById('starfield');
+    if (!canvas) return;
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var STAR_DENSITY = 1;
+    var raf = null;
+
+    function draw() {
+        var dpr = window.devicePixelRatio || 1;
+        var w = canvas.clientWidth;
+        var h = canvas.clientHeight;
+        if (!w || !h) return;
+
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var count = Math.round((w * h) / 7000 * STAR_DENSITY);
+        var stars = [];
+        for (var i = 0; i < count; i++) {
+            stars.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 1.1 + 0.3,
+                p: Math.random() * Math.PI * 2,
+                s: 0.4 + Math.random() * 1.1,
+                c: Math.random() < 0.12 ? '251,191,36'
+                    : (Math.random() < 0.2 ? '236,72,153' : '233,227,245')
+            });
+        }
+
+        if (raf) cancelAnimationFrame(raf);
+        var t0 = performance.now();
+
+        function paint(now) {
+            ctx.clearRect(0, 0, w, h);
+            var t = (now - t0) / 1000;
+            for (var j = 0; j < stars.length; j++) {
+                var st = stars[j];
+                var a = reduceMotion
+                    ? 0.6
+                    : 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(t * st.s + st.p));
+                ctx.fillStyle = 'rgba(' + st.c + ',' + a.toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            if (!reduceMotion) raf = requestAnimationFrame(paint);
+        }
+
+        raf = requestAnimationFrame(paint);
+    }
+
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(draw, 150);
+    });
+    draw();
+})();
+</script>
+</body>
+</html>
