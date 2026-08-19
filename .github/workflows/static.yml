@@ -33,10 +33,30 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
+      # Everything below is deleted from the CI checkout only, immediately
+      # before the artifact is packed. The repository itself is untouched --
+      # these files stay in git, they just stop being served publicly.
+      - name: Remove files that should not be published
+        run: |
+          set -euo pipefail
+          rm -rf \
+            people/individual_profile_template.html \
+            people/individual_profile_template \
+            images/test \
+            404.dc.html \
+            scripts \
+            .github \
+            .claude \
+            CLAUDE.md \
+            publications/README.md
+          echo "Pruned. Publishing:"
+          du -sh . 2>/dev/null || true
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
+          # Upload the pruned working tree
           path: '.'
       - name: Deploy to GitHub Pages
         id: deployment
