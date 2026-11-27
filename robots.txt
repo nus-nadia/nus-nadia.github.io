@@ -1,4 +1,4 @@
-# https://nus-nadia.github.io/robots.txt
+# https://nadia.sg/robots.txt
 User-agent: *
 Allow: /
 
@@ -7,4 +7,4 @@ Allow: /
 Disallow: /people/individual_profile_template/
 Disallow: /people/individual_profile_template.html
 
-Sitemap: https://nus-nadia.github.io/sitemap.xml
+Sitemap: https://nadia.sg/sitemap.xml

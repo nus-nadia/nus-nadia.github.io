@@ -1,104 +1,104 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://nus-nadia.github.io/</loc>
+    <loc>https://nadia.sg/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/about/</loc>
+    <loc>https://nadia.sg/about/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/outreach/</loc>
-    <lastmod>2026-08-19</lastmod>
+    <loc>https://nadia.sg/outreach/</loc>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/</loc>
-    <lastmod>2026-08-19</lastmod>
+    <loc>https://nadia.sg/people/</loc>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/publications/</loc>
+    <loc>https://nadia.sg/publications/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/jackson-wee/</loc>
+    <loc>https://nadia.sg/people/jackson-wee/</loc>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nadia.sg/people/kushagra-shrivastava/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/kushagra-shrivastava/</loc>
+    <loc>https://nadia.sg/people/lin-yihan/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/lin-yihan/</loc>
+    <loc>https://nadia.sg/people/marc-hon/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/marc-hon/</loc>
+    <loc>https://nadia.sg/people/matthew-sung/</loc>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nadia.sg/people/nguyen-thai-huy/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/matthew-sung/</loc>
+    <loc>https://nadia.sg/people/riley-clarke/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/nguyen-thai-huy/</loc>
+    <loc>https://nadia.sg/people/rishi-chandramohan/</loc>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nadia.sg/people/ting-jun-rui/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/riley-clarke/</loc>
+    <loc>https://nadia.sg/people/wu-yuxin/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/rishi-chandramohan/</loc>
+    <loc>https://nadia.sg/people/wu-yuzhe/</loc>
     <lastmod>2026-08-19</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://nus-nadia.github.io/people/ting-jun-rui/</loc>
-    <lastmod>2026-08-19</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://nus-nadia.github.io/people/wu-yuxin/</loc>
-    <lastmod>2026-08-19</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://nus-nadia.github.io/people/wu-yuzhe/</loc>
-    <lastmod>2026-08-19</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://nus-nadia.github.io/people/zhang-yuxuan/</loc>
-    <lastmod>2026-08-19</lastmod>
+    <loc>https://nadia.sg/people/zhang-yuxuan/</loc>
+    <lastmod>2026-11-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>

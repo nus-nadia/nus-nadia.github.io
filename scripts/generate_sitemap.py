@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-BASE = "https://nus-nadia.github.io"
+BASE = "https://nadia.sg"
 
 # Directories that exist in the repo but are deliberately not advertised.
 #   individual_profile_template — scaffolding, not a real person
