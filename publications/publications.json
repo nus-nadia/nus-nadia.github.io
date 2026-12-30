@@ -7,8 +7,6 @@
     "doi_link": "https://doi.org/10.48550/arxiv.2612.03724",
     "year": 2026,
     "tags": [
-      "Exoplanets",
-      "Exoplanet Discovery",
       "Big Data"
     ]
   },
@@ -110,18 +108,6 @@
     "tags": [
       "Big Data",
       "Algorithms"
-    ]
-  },
-  {
-    "title": "Precise Direct Interior Composition Measurements of a New Disintegrating Terrestrial Planet",
-    "authors": "<strong>Hon, Marc Teng Yen</strong>; Tusay, Nick; Rappaport, Saul A.; et al.",
-    "publication_info": "JWST Proposal. Cycle 4, 8739",
-    "pdf_link": "",
-    "doi_link": "",
-    "year": 2025,
-    "tags": [
-      "Exoplanets",
-      "Exoplanet Discovery"
     ]
   },
   {
@@ -241,7 +227,8 @@
     "doi_link": "https://doi.org/10.1093/mnras/stae1650",
     "year": 2024,
     "tags": [
-      "Uncategorized"
+      "Stellar Evolution",
+      "Stellar Modelling"
     ]
   },
   {
