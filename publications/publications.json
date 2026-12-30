@@ -1,5 +1,54 @@
 [
   {
+    "title": "Gaia Data Release 4: The General Stellar Parametriser from Spectroscopy (GSP-Spec)",
+    "authors": "Palicio, P. A.; Recio-Blanco, A.; de Laverny, P.; et al. (incl. <strong>Hon, M.</strong>)",
+    "publication_info": "arXiv:2612.03724",
+    "pdf_link": "https://arxiv.org/pdf/2612.03724",
+    "doi_link": "https://doi.org/10.48550/arxiv.2612.03724",
+    "year": 2026,
+    "tags": [
+      "Exoplanets",
+      "Exoplanet Discovery",
+      "Big Data"
+    ]
+  },
+  {
+    "title": "Simple Stellar Populations with Gaia Data Release 4: Asteroseismic Surface Gravities and Masses for Four Million Field Stars",
+    "authors": "<strong>Hon, Marc</strong>; Stello, Dennis; Recio-Blanco, Alejandra; et al.",
+    "publication_info": "arXiv:2612.14928",
+    "pdf_link": "https://arxiv.org/pdf/2612.14928",
+    "doi_link": "https://doi.org/10.48550/arxiv.2612.14928",
+    "year": 2026,
+    "tags": [
+      "Astroseismology",
+      "Big Data"
+    ]
+  },
+  {
+    "title": "Evidence of large-scale coherence of the phase spiral in Gaia DR4",
+    "authors": "Yamsiri, Pavadol; Recio-Blanco, Alejandra; Tepper-Garcia, Thor; et al. (incl. <strong>Hon, Marc</strong>)",
+    "publication_info": "arXiv:2612.25917",
+    "pdf_link": "https://arxiv.org/pdf/2612.25917",
+    "doi_link": "https://doi.org/10.48550/arxiv.2612.25917",
+    "year": 2026,
+    "tags": [
+      "Algorithms"
+    ]
+  },
+  {
+    "title": "Gaia DR4: Asteroseismically calibrated age, stellar evolutionary states, alpha bimodality, kinematics, extreme mass loss and solar twins among 4 million giants",
+    "authors": "Stello, Dennis; <strong>Hon, Marc</strong>; Hey, Daniel; et al.",
+    "publication_info": "arXiv:2612.30408",
+    "pdf_link": "https://arxiv.org/pdf/2612.30408",
+    "doi_link": "https://doi.org/10.48550/arxiv.2612.30408",
+    "year": 2026,
+    "tags": [
+      "Astroseismology",
+      "Big Data",
+      "Algorithms"
+    ]
+  },
+  {
     "title": "Global asteroseismology of 19 000 red giants in the TESS Continuous Viewing Zones",
     "authors": "Sreenivas, K. R.; Bedding, Timothy R.; Huber, Daniel; et al. (incl. <strong>Hon, Marc</strong>)",
     "publication_info": "Monthly Notices of the Royal Astronomical Society, 548, stag671",
@@ -61,6 +110,18 @@
     "tags": [
       "Big Data",
       "Algorithms"
+    ]
+  },
+  {
+    "title": "Precise Direct Interior Composition Measurements of a New Disintegrating Terrestrial Planet",
+    "authors": "<strong>Hon, Marc Teng Yen</strong>; Tusay, Nick; Rappaport, Saul A.; et al.",
+    "publication_info": "JWST Proposal. Cycle 4, 8739",
+    "pdf_link": "",
+    "doi_link": "",
+    "year": 2025,
+    "tags": [
+      "Exoplanets",
+      "Exoplanet Discovery"
     ]
   },
   {
@@ -170,6 +231,17 @@
     "tags": [
       "Astroseismology",
       "Big Data"
+    ]
+  },
+  {
+    "title": "Isochrone fitting of the open cluster M67 in the era of Gaia and improved model physics",
+    "authors": "Reyes, Claudia; Stello, Dennis; <strong>Hon, Marc</strong>; et al.",
+    "publication_info": "Monthly Notices of the Royal Astronomical Society, 532, 2860",
+    "pdf_link": "https://arxiv.org/pdf/2407.03526",
+    "doi_link": "https://doi.org/10.1093/mnras/stae1650",
+    "year": 2024,
+    "tags": [
+      "Uncategorized"
     ]
   },
   {
