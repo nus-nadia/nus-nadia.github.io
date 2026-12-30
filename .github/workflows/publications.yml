@@ -9,7 +9,7 @@ on:
       days:
         description: "Look-back window in days"
         required: false
-        default: "7"
+        default: "90"
       backfill:
         description: "Ignore the look-back window and search each member's full NADIA window"
         type: boolean
@@ -76,7 +76,7 @@ jobs:
           if [ -z "$ADS_TOKEN" ]; then
             echo "::warning::ADS_TOKEN is not set — falling back to arXiv (name matching only)"
           fi
-          ARGS="--days ${{ github.event.inputs.days || '7' }}"
+          ARGS="--days ${{ github.event.inputs.days || '90' }}"
           if [ "${{ github.event.inputs.backfill }}" = "true" ]; then
             ARGS="--backfill"
           fi
@@ -92,7 +92,7 @@ jobs:
         run: |
           echo "### No new publications" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Nothing was committed and no pull request was opened." >> "$GITHUB_STEP_SUMMARY"
+          echo "Nothing was added to the site." >> "$GITHUB_STEP_SUMMARY"
 
       # ------------------------------------------------------------------
       # Test runs (any ref that is not the default branch): read-only.
@@ -171,94 +171,143 @@ jobs:
         run: gh workflow run static.yml --ref main
 
       # ------------------------------------------------------------------
-      # Uncertain entries: rolling review PR. Default branch only.
+      # Uncertain entries: rolling review PR. Default branch only. Runs every
+      # time, so entries already waiting on the branch always have an open PR.
       # ------------------------------------------------------------------
-      - name: Check the review branch for human edits
-        id: branch_state
+      - name: Work out what is waiting for review
+        id: queue
         if: >-
           github.ref == 'refs/heads/main' &&
-          steps.fetch.outputs.uncertain_count != '0' &&
           github.event.inputs.dry_run != 'true'
-        run: |
-          git fetch origin --quiet
-          if git ls-remote --exit-code --heads origin "$REVIEW_BRANCH" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            # Commits on the branch not authored by the bot mean a reviewer has
-            # been working there. Rebuilding would discard their work, so bail.
-            HUMAN_COMMITS=$(git log --format='%ae' origin/main..origin/"$REVIEW_BRANCH" \
-              | grep -vc 'github-actions\[bot\]' || true)
-            echo "human_commits=$HUMAN_COMMITS" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "human_commits=0" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Rebuild the review branch
-        id: review
-        if: >-
-          steps.fetch.outputs.uncertain_count != '0' &&
-          steps.branch_state.outcome == 'success' &&
-          steps.branch_state.outputs.human_commits == '0'
-        run: |
-          mkdir -p /tmp/pubs
-          # The confident step may have left publications.json dirty if it found
-          # nothing net-new to commit; start from a clean tree.
-          git checkout -- publications/publications.json || true
-          git show origin/main:publications/publications.json > /tmp/pubs/main.json
-
-          # Recover entries still awaiting review on the branch, including any
-          # tag corrections a reviewer made there.
-          if [ "${{ steps.branch_state.outputs.exists }}" = "true" ]; then
-            git show origin/"$REVIEW_BRANCH":publications/publications.json > /tmp/pubs/head.json
-          else
-            echo "[]" > /tmp/pubs/head.json
-          fi
-          python scripts/fetch_publications.py \
-            --diff-entries /tmp/pubs/main.json /tmp/pubs/head.json \
-            --out /tmp/pubs/pending.json
-
-          # Rebuilding from main is what keeps weekly runs conflict-free.
-          git checkout -B "$REVIEW_BRANCH" origin/main
-          python scripts/fetch_publications.py --apply /tmp/pubs/pending.json
-          python scripts/fetch_publications.py --apply staged_publications/uncertain.json
-
-          if git diff --quiet -- publications/publications.json; then
-            echo "Review branch already contains every pending entry."
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git add publications/publications.json
-          git commit -m "Add ${{ steps.fetch.outputs.uncertain_count }} publication(s) needing review [automated]"
-          git push --force-with-lease origin "$REVIEW_BRANCH"
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Open or update the review pull request
-        if: steps.review.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python scripts/render_review_pr.py staged_publications/uncertain.json > /tmp/pr-body.md
-
-          if gh pr view "$REVIEW_BRANCH" --json number >/dev/null 2>&1; then
-            gh pr comment "$REVIEW_BRANCH" --body-file /tmp/pr-body.md
+          mkdir -p /tmp/pubs
+          git fetch origin --quiet
+          git show origin/main:publications/publications.json > /tmp/pubs/main.json
+          HUMAN_COMMITS=0
+          if git ls-remote --exit-code --heads origin "$REVIEW_BRANCH" >/dev/null 2>&1; then
+            git show origin/"$REVIEW_BRANCH":publications/publications.json > /tmp/pubs/head.json
+            # Commits on the branch not authored by the bot mean a reviewer has
+            # been working there. Rebuilding would discard their work.
+            HUMAN_COMMITS=$(git log --format='%ae' origin/main..origin/"$REVIEW_BRANCH" \
+              | grep -vc 'github-actions\[bot\]' || true)
           else
-            gh pr create \
-              --base main \
-              --head "$REVIEW_BRANCH" \
-              --title "Publications needing review" \
-              --body-file /tmp/pr-body.md
+            cp /tmp/pubs/main.json /tmp/pubs/head.json
           fi
+
+          # pending: on the branch but not on main, including any tag corrections
+          #          a reviewer made there.
+          # new:     found by this run and not on the branch yet.
+          # earlier: pending entries this run did not find again.
+          DIFF="python scripts/fetch_publications.py --diff-entries"
+          $DIFF /tmp/pubs/main.json /tmp/pubs/head.json --out /tmp/pubs/pending.json
+          $DIFF /tmp/pubs/head.json staged_publications/uncertain.json --out /tmp/pubs/new.json
+          $DIFF staged_publications/uncertain.json /tmp/pubs/pending.json --out /tmp/pubs/earlier.json
+
+          PENDING=$(jq length /tmp/pubs/pending.json)
+          OPEN_PR=$(gh pr list --head "$REVIEW_BRANCH" --state open --json number --jq '.[0].number // empty')
+
+          # With no open PR and nothing pending, the branch's commits have been
+          # merged (a squash merge leaves them behind) and can be replaced. While
+          # a PR is open, a reviewer may have rejected everything on it.
+          if [ "$PENDING" = "0" ] && [ -z "$OPEN_PR" ]; then HUMAN_COMMITS=0; fi
+
+          {
+            echo "pending=$PENDING"
+            echo "new=$(jq length /tmp/pubs/new.json)"
+            echo "human_commits=$HUMAN_COMMITS"
+            echo "open_pr=$OPEN_PR"
+            echo "last_pr_state=$(gh pr list --head "$REVIEW_BRANCH" --state all --limit 1 --json state --jq '.[0].state // empty')"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Rebuild the review branch
+        if: >-
+          steps.queue.outcome == 'success' &&
+          steps.queue.outputs.human_commits == '0' &&
+          (steps.queue.outputs.pending != '0' || steps.queue.outputs.new != '0')
+        run: |
+          # Rebuilding from main is what keeps weekly runs conflict-free. Pending
+          # entries go first so a reviewer's version wins over a fresh copy.
+          git checkout -B "$REVIEW_BRANCH" origin/main
+          python scripts/fetch_publications.py --apply /tmp/pubs/pending.json
+          python scripts/fetch_publications.py --apply /tmp/pubs/new.json
+
+          if cmp -s publications/publications.json /tmp/pubs/head.json; then
+            echo "Review branch already contains every pending entry."
+            exit 0
+          fi
+          git add publications/publications.json
+          git commit -m "Add publication(s) needing review [automated]"
+          git push --force-with-lease origin "$REVIEW_BRANCH"
+
+      - name: Open or update the review pull request
+        if: >-
+          steps.queue.outcome == 'success' &&
+          (steps.queue.outputs.pending != '0' ||
+           (steps.queue.outputs.new != '0' && steps.queue.outputs.human_commits == '0'))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW: ${{ steps.queue.outputs.new }}
+          HUMAN_COMMITS: ${{ steps.queue.outputs.human_commits }}
+          OPEN_PR: ${{ steps.queue.outputs.open_pr }}
+          LAST_PR_STATE: ${{ steps.queue.outputs.last_pr_state }}
+        run: |
+          if [ -n "$OPEN_PR" ]; then
+            # New entries are not added to a branch someone has edited.
+            if [ "$NEW" = "0" ] || [ "$HUMAN_COMMITS" != "0" ]; then
+              echo "Nothing was added to PR #$OPEN_PR."
+              exit 0
+            fi
+            python scripts/render_review_pr.py /tmp/pubs/new.json > /tmp/pr-body.md
+            gh pr comment "$OPEN_PR" --body-file /tmp/pr-body.md
+            exit 0
+          fi
+
+          # Closing the PR without merging is a decision; respect it until there
+          # is something new to look at.
+          if [ "$LAST_PR_STATE" = "CLOSED" ] && [ "$NEW" = "0" ]; then
+            echo "The last review PR was closed and nothing new was found."
+            exit 0
+          fi
+
+          if [ "$HUMAN_COMMITS" != "0" ]; then
+            python scripts/render_review_pr.py /tmp/pubs/pending.json > /tmp/pr-body.md
+          else
+            python scripts/render_review_pr.py \
+              staged_publications/uncertain.json /tmp/pubs/earlier.json > /tmp/pr-body.md
+          fi
+          gh pr create \
+            --base main \
+            --head "$REVIEW_BRANCH" \
+            --title "Publications needing review" \
+            --body-file /tmp/pr-body.md
+
+      # For example, a preprint that was waiting here has since been published
+      # and committed straight to main.
+      - name: Close the review pull request if nothing is waiting
+        if: >-
+          steps.queue.outcome == 'success' &&
+          steps.queue.outputs.open_pr != '' &&
+          steps.queue.outputs.human_commits == '0' &&
+          steps.queue.outputs.pending == '0' &&
+          steps.queue.outputs.new == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr close "${{ steps.queue.outputs.open_pr }}" \
+            --comment "Every paper here is now on the site or in the ignore list, so there is nothing left to review."
 
       - name: Warn that the review branch was left alone
         if: >-
-          steps.fetch.outputs.uncertain_count != '0' &&
-          steps.branch_state.outcome == 'success' &&
-          steps.branch_state.outputs.human_commits != '0'
+          steps.queue.outcome == 'success' &&
+          steps.queue.outputs.new != '0' &&
+          steps.queue.outputs.human_commits != '0'
         run: |
           {
             echo "### Review branch skipped"
             echo ""
             echo "\`$REVIEW_BRANCH\` has commits that were not made by the bot, so it was"
             echo "left untouched rather than rebuilt over someone's edits."
-            echo "Merge or close the open pull request and re-run this workflow."
+            echo "Merge the open pull request and re-run this workflow."
           } >> "$GITHUB_STEP_SUMMARY"

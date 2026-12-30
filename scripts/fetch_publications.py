@@ -20,8 +20,10 @@ merges a staged file into publications.json, so the workflow can commit the
 confident set to main and the uncertain set to a review branch, each producing a
 normal reviewable diff of the real publication list.
 
+Papers listed under "ignore" in publications/authors.json are never proposed.
+
 Usage:
-    python scripts/fetch_publications.py                  # last 7 days
+    python scripts/fetch_publications.py                  # last 90 days
     python scripts/fetch_publications.py --days 30        # last 30 days
     python scripts/fetch_publications.py --backfill       # each member's full
                                                           # NADIA window
@@ -336,6 +338,18 @@ def coauthor_clause(anchors: list[str], exclude: str | None = None) -> str:
     return " AND (" + " OR ".join(f'orcid:"{a}"' for a in usable) + ")"
 
 
+def full_name_variants(author: dict) -> list[str]:
+    """The member's name variants that spell out a given name.
+
+    ADS already matches 'Hon, Marc' against papers signed 'Hon, M.', whereas
+    searching for 'Hon, M.' would also return every other given name in M.
+    Falls back to all variants if only initials are listed.
+    """
+    variants = author.get("name_variants", [])
+    full = [v for v in variants if re.search(r"\w{2,}", v.partition(",")[2])]
+    return full or variants
+
+
 def fetch_from_ads(
     token: str,
     author: dict,
@@ -352,7 +366,14 @@ def fetch_from_ads(
     queries: list[tuple[str, bool]] = []
     orcid = (author.get("orcid") or "").strip()
     if orcid:
+        # The ORCID query runs first so a paper found both ways counts as an
+        # ORCID match.
         queries.append((f'orcid:"{orcid}" {date_clause}', True))
+        # ADS only knows an ORCID once someone has claimed the paper, which new
+        # preprints often lack, so search by name too. These only ever go to
+        # review. There is no co-author anchor: it would need an ORCID as well.
+        for variant in full_name_variants(author):
+            queries.append((f'author:"{variant}" {date_clause}', False))
     else:
         anchor_clause = coauthor_clause(anchors or [])
         for variant in author.get("name_variants", []):
@@ -580,6 +601,18 @@ def arxiv_doc_to_candidate(
 # duplicate detection
 # --------------------------------------------------------------------------
 
+def entry_arxiv_id(entry: dict) -> str | None:
+    """Find a publications.json record's arXiv ID, without its version suffix."""
+    for pattern, field in (
+        (r"arxiv:\s*(\d{4}\.\d{4,5})", "publication_info"),
+        (r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", "pdf_link"),
+    ):
+        match = re.search(pattern, entry.get(field) or "", re.IGNORECASE)
+        if match:
+            return match.group(1)
+    return None
+
+
 class SeenIndex:
     """Tracks what is already published or already queued this run."""
 
@@ -594,13 +627,24 @@ class SeenIndex:
         doi = normalize_doi((entry.get("doi_link") or "").replace("#", ""))
         if doi:
             self.dois.add(doi)
-        info = entry.get("publication_info") or ""
-        match = re.search(r"arxiv:\s*([0-9.]+v?\d*)", info, re.IGNORECASE)
-        if match:
-            self.arxiv_ids.add(match.group(1).split("v")[0])
+        arxiv_id = entry_arxiv_id(entry)
+        if arxiv_id:
+            self.arxiv_ids.add(arxiv_id)
         title_key = normalize_title(entry.get("title", ""))
         if title_key:
             self.titles.add(title_key)
+
+    def add_ignored(self, identifiers: list[str]) -> None:
+        """Treat rejected papers, given as DOIs or arXiv IDs, as already seen."""
+        for identifier in identifiers:
+            match = re.search(
+                r"(?:^|arxiv[:./]|/)\s*(\d{4}\.\d{4,5})(?:v\d+)?$", identifier.strip(), re.IGNORECASE
+            )
+            if match:
+                self.arxiv_ids.add(match.group(1))
+            doi = normalize_doi(identifier)
+            if doi and doi.startswith("10."):
+                self.dois.add(doi)
 
     def add_candidate(self, candidate: dict) -> None:
         if candidate.get("doi"):
@@ -615,7 +659,7 @@ class SeenIndex:
         """Build a lookup key from a finished publications.json-shaped record."""
         return {
             "doi": normalize_doi((entry.get("doi_link") or "").replace("#", "")),
-            "arxiv_id": None,
+            "arxiv_id": entry_arxiv_id(entry),
             "title_key": normalize_title(entry.get("title", "")),
         }
 
@@ -628,6 +672,10 @@ class SeenIndex:
         if candidate.get("title_key") and candidate["title_key"] in self.titles:
             return True
         return False
+
+
+def ignored_papers() -> list[str]:
+    return load_json(AUTHORS_JSON).get("ignore", [])
 
 
 # --------------------------------------------------------------------------
@@ -663,6 +711,7 @@ def merge_into_publications(staged_path: Path) -> int:
     staged = load_json(staged_path)
     existing = load_json(PUBLICATIONS_JSON)
     seen = SeenIndex(existing)
+    seen.add_ignored(ignored_papers())
 
     added = []
     for record in staged:
@@ -698,6 +747,7 @@ def diff_entries(base_path: Path, head_path: Path, out_path: Path) -> int:
     head = load_json(head_path) if head_path.exists() else []
 
     seen = SeenIndex(base)
+    seen.add_ignored(ignored_papers())
     pending = []
     for record in head:
         if seen.contains(SeenIndex.probe(record)):
@@ -709,7 +759,7 @@ def diff_entries(base_path: Path, head_path: Path, out_path: Path) -> int:
     out_path.write_text(
         json.dumps(pending, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    log(f"Recovered {len(pending)} still-pending entries from the review branch")
+    log(f"{len(pending)} entries in {head_path.name} but not {base_path.name}")
     return len(pending)
 
 
@@ -727,7 +777,7 @@ def main() -> int:
         help="write entries present in HEAD but not BASE to --out, then exit",
     )
     parser.add_argument("--out", metavar="PATH", help="output path for --diff-entries")
-    parser.add_argument("--days", type=int, default=7, help="look-back window in days (default 7)")
+    parser.add_argument("--days", type=int, default=90, help="look-back window in days (default 90)")
     parser.add_argument(
         "--backfill",
         action="store_true",
@@ -754,6 +804,7 @@ def main() -> int:
     authors = author_config["authors"]
     existing = load_json(PUBLICATIONS_JSON)
     seen = SeenIndex(existing)
+    seen.add_ignored(author_config.get("ignore", []))
 
     # Members with an ORCID anchor the name-based searches for those without one.
     require_coauthor = bool(author_config.get("require_member_coauthor", False))
@@ -777,6 +828,7 @@ def main() -> int:
 
     confident: list[dict] = []
     uncertain: list[dict] = []
+    found: list[tuple[dict, dict]] = []
 
     for author in authors:
         joined, left = membership_window(author)
@@ -815,22 +867,29 @@ def main() -> int:
                         continue
                 candidates.append(arxiv_doc_to_candidate(doc, tagger, member_keys))
 
-        for candidate in candidates:
-            if not in_membership_window(candidate["pub_date"], author):
-                continue
-            if seen.contains(candidate):
-                continue
-            seen.add_candidate(candidate)
+        found.extend((author, candidate) for candidate in candidates)
 
-            ok, reasons = is_confident(candidate, tagger)
-            if ok:
-                confident.append(candidate)
-                log(f"  + [auto] {candidate['entry']['title'][:70]}")
-            else:
-                candidate["review_reasons"] = reasons
-                candidate["matched_member"] = author["name"]
-                uncertain.append(candidate)
-                log(f"  ? [review] {candidate['entry']['title'][:70]} — {'; '.join(reasons)}")
+    # ORCID matches first, across all members. Otherwise one member's name match
+    # would send a paper to review that another member's ORCID could auto-commit.
+    found.sort(key=lambda item: not item[1]["matched_by_orcid"])
+
+    for author, candidate in found:
+        if not in_membership_window(candidate["pub_date"], author):
+            continue
+        if seen.contains(candidate):
+            continue
+        seen.add_candidate(candidate)
+
+        title = candidate["entry"]["title"][:70]
+        ok, reasons = is_confident(candidate, tagger)
+        if ok:
+            confident.append(candidate)
+            log(f"  + [auto] {author['name']}: {title}")
+        else:
+            candidate["review_reasons"] = reasons
+            candidate["matched_member"] = author["name"]
+            uncertain.append(candidate)
+            log(f"  ? [review] {author['name']}: {title} — {'; '.join(reasons)}")
 
     log("")
     log(f"{len(confident)} confident, {len(uncertain)} needing review")

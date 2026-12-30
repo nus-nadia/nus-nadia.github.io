@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Render the review pull request body from the staged uncertain entries.
+"""Render the review pull request body from one or more entry files.
 
-Usage: python scripts/render_review_pr.py staged_publications/uncertain.json
+Usage: python scripts/render_review_pr.py staged_publications/uncertain.json [MORE.json ...]
 """
 
 import json
@@ -10,11 +10,15 @@ from pathlib import Path
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         print(__doc__, file=sys.stderr)
         return 2
 
-    records = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    records = [
+        record
+        for path in sys.argv[1:]
+        for record in json.loads(Path(path).read_text(encoding="utf-8"))
+    ]
 
     print(
         "These publications were found automatically but did **not** meet the bar "
@@ -24,10 +28,14 @@ def main() -> int:
     print()
 
     for record in records:
-        review = record.get("_review", {})
+        review = record.get("_review")
         print(f"- **{record['title']}**")
         print(f"  - {record['authors']} ({record['year']}). {record['publication_info']}")
         print(f"  - Tags: {', '.join(record['tags']) or '—'}")
+        if not review:
+            # Recovered from the review branch, which does not store the reasons.
+            print("  - Found by an earlier run")
+            continue
         print(
             f"  - Matched member: {review.get('matched_member', '?')} "
             f"(source: {review.get('source', '?')})"
@@ -37,9 +45,9 @@ def main() -> int:
     print()
     print(
         "Anything tagged `Uncategorized` needs a real tag from the vocabulary in "
-        "`publications/tags-map.json`. If a paper was matched to the wrong person, "
-        "delete the entry and add an `orcid` for that member in "
-        "`publications/authors.json` so it stops recurring."
+        "`publications/tags-map.json`. To reject a paper, delete its entry and add its "
+        "DOI or arXiv ID to `ignore` in `publications/authors.json`, both on this "
+        "branch. Without that, a later run will find it again."
     )
     return 0
 
