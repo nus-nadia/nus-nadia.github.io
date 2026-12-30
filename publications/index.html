@@ -140,26 +140,32 @@
     </section>
 
 
-    <!-- Stats -->
+    <!-- Stats
+         Journal papers and Nature papers: counted from publications.json by
+           publications.js; the numbers in the HTML are only a fallback.
+         Citations: sum over the listed papers, checked 2026-12-30 (Crossref 2,164,
+           OpenAlex 2,767). Update by hand.
+         Planets: BD+05 4868 Ab (2025), HD 112570 b and HD 154391 b (2024),
+           HD 221416 b / TOI-197 (2019). Add new discoveries by hand. -->
     <section class="py-20 bg-gray-100">
         <div class="container mx-auto px-6">
             <h2 class="text-3xl font-bold text-center mb-16" data-aos="fade-up">Research Impact</h2>
             <div class="grid md:grid-cols-4 gap-8">
                 <div class="text-center" data-aos="fade-up" data-aos-delay="200">
-                    <p class="text-5xl font-bold text-blue-600 mb-2">150+</p>
-                    <p class="text-gray-600">Peer-reviewed publications</p>
+                    <p class="text-5xl font-bold text-blue-600 mb-2" id="journalPaperCount">58</p>
+                    <p class="text-gray-600">Journal papers since 2017</p>
                 </div>
                 <div class="text-center" data-aos="fade-up" data-aos-delay="300">
-                    <p class="text-5xl font-bold text-blue-600 mb-2">5,000+</p>
-                    <p class="text-gray-600">Total citations</p>
+                    <p class="text-5xl font-bold text-blue-600 mb-2">2,000+</p>
+                    <p class="text-gray-600">Citations to our papers</p>
                 </div>
                 <div class="text-center" data-aos="fade-up" data-aos-delay="400">
-                    <p class="text-5xl font-bold text-blue-600 mb-2">300+</p>
-                    <p class="text-gray-600">Planets Discovered</p>
+                    <p class="text-5xl font-bold text-blue-600 mb-2" id="naturePaperCount">2</p>
+                    <p class="text-gray-600">Papers in <em>Nature</em></p>
                 </div>
                 <div class="text-center" data-aos="fade-up" data-aos-delay="500">
-                    <p class="text-5xl font-bold text-blue-600 mb-2">10+</p>
-                    <p class="text-gray-600">Patents & software</p>
+                    <p class="text-5xl font-bold text-blue-600 mb-2">4</p>
+                    <p class="text-gray-600">New planets discovered with our collaborators</p>
                 </div>
             </div>
         </div>

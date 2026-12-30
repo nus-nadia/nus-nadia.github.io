@@ -26,11 +26,29 @@ async function loadPublications() {
         allPublications = await response.json();
         filteredPublications = [...allPublications];
         renderPublications();
+        updatePaperCounts();
         populateFilterOptions();
         setupFilters();
     } catch (error) {
         console.error("Error loading publications:", error);
     }
+}
+
+// Preprints and conference posters (archived on Zenodo) are listed on the page
+// but are not journal papers, so the headline count leaves them out.
+function isJournalPaper(pub) {
+    return !/^arxiv:/i.test(pub.publication_info || "") &&
+        !/zenodo/i.test(pub.doi_link || "");
+}
+
+// Nature itself, not sister journals such as Nature Astronomy.
+function isNaturePaper(pub) {
+    return /^nature,/i.test(pub.publication_info || "");
+}
+
+function updatePaperCounts() {
+    document.getElementById("journalPaperCount").textContent = allPublications.filter(isJournalPaper).length;
+    document.getElementById("naturePaperCount").textContent = allPublications.filter(isNaturePaper).length;
 }
 
 // Render visible publications
