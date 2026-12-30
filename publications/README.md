@@ -6,6 +6,14 @@ time) and adds newly published papers by NADIA members to `publications.json`.
 It only ever **adds** entries. Nothing already in the list is rewritten or removed,
 and entries added by hand are left alone.
 
+Each run looks back 90 days, because ADS can add a paper weeks after its publication
+date. Papers already on the site are skipped.
+
+GitHub switches off scheduled workflows after 60 days without repository activity. To
+prevent that, a run that finds no commits in the last 45 days commits the date to
+`.github/last-publications-check.txt`. If the schedule does stop, re-enable it from the
+Actions tab.
+
 ## One-time setup
 
 Add a free [NASA ADS API token](https://ui.adsabs.harvard.edu/user/settings/token)
@@ -34,7 +42,7 @@ works; it is just more to review.
 | Field | Meaning |
 |---|---|
 | `orcid` | The reliable matcher. Set this whenever you can — see below. |
-| `name_variants` | Searched only when `orcid` is `null`. Use ADS's `Surname, F.` form. |
+| `name_variants` | Searched as well as the ORCID, because new preprints often have none claimed. Use ADS's `Surname, F.` form, and include the full given name. |
 | `joined` | First day of NADIA membership. Earlier papers are ignored. |
 | `left` | Last day of membership, or `null` for current members. Later papers are ignored. |
 
@@ -48,7 +56,7 @@ afterwards is picked up.
 ORCIDs are on record for Marc Hon, Riley Clarke and Matthew Sung. The other five
 members have none — see *Known limitations*.
 
-### Two switches at the top of `authors.json`
+### Two switches and an ignore list in `authors.json`
 
 `restrict_to_astronomy` (default `true`) accepts only astronomy results: ADS
 `database:astronomy`, arXiv `astro-ph` categories. Without it a name search for
@@ -60,6 +68,9 @@ require the ORCID of a member who has one, and the arXiv equivalent check the au
 list for that member. This is what keeps `Wu, Y.` and `Lin, Y.` usable. The trade-off
 is that a solo paper, or one with no ORCID-carrying member as co-author, will be
 missed. Members who have their own ORCID are unaffected.
+
+`ignore` lists papers to never propose again, as DOIs or arXiv IDs. Add a paper here
+when you reject it; otherwise the next run finds it again.
 
 **Why ORCID matters.** A name search for `Wu, Y.` matches a great many astronomers
 who are not in this group. ORCID is exact, and it is the difference between a paper
@@ -96,11 +107,13 @@ hold:
 4. has a journal reference, not just an arXiv identifier
 
 Everything else — name-matched, `Uncategorized`, or a preprint — is added to a rolling
-review pull request on the `publications-review` branch. Fix the tags there, delete
-anything that was matched to the wrong person, and merge.
+review pull request on the `publications-review` branch. Fix the tags there, and merge.
+To reject a paper, delete its entry and add its DOI or arXiv ID to `ignore` in
+`authors.json`, both on that branch.
 
-**Weeks with nothing new produce no commit and no pull request.** Silence means
-nothing was found.
+**Weeks with nothing new are normally silent.** The exception is papers still waiting on
+the review branch with no pull request: the next run opens one. If you close the pull
+request without merging, it stays closed until something new is found.
 
 ### How the review branch avoids conflicts
 
@@ -119,7 +132,7 @@ Actions tab → **Fetch new publications** → **Run workflow**, which exposes `
 export ADS_TOKEN=...                                  # optional; arXiv fallback without it
 
 python3 scripts/fetch_publications.py --dry-run       # report only, write nothing
-python3 scripts/fetch_publications.py --days 30       # widen the look-back window
+python3 scripts/fetch_publications.py --days 180      # widen the look-back window
 python3 scripts/fetch_publications.py --backfill      # each member's full NADIA window
 ```
 
@@ -161,7 +174,7 @@ branch for preview without replacing the live site. Use the artifact instead.
 
 ### Backfilling the existing list
 
-`--backfill` searches each member's whole membership window instead of the last week.
+`--backfill` searches each member's whole membership window instead of the last 90 days.
 Run it once, with `--dry-run` first, after you have filled in real `joined` dates and
 as many ORCIDs as you can. Expect most results to land in the review PR the first
 time; that is the intended behaviour, since a backfill is exactly when a name-based

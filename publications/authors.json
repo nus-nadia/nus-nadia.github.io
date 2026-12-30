@@ -10,9 +10,10 @@
     "  orcid         ORCID iD, e.g. '0000-0002-1234-5678'. This is the reliable",
     "                matcher. Papers found via ORCID are eligible for auto-commit;",
     "                papers found only by name always go to a review PR.",
-    "  name_variants Author-name spellings to search when orcid is null. ADS format",
-    "                is 'Surname, F.' — include the variants that actually appear on",
-    "                their papers.",
+    "  name_variants Author-name spellings to search, as well as the ORCID if there",
+    "                is one. ADS format is 'Surname, F.' — include the variants that",
+    "                actually appear on their papers. Members with an ORCID are",
+    "                searched on ADS only by the variants with a full given name.",
     "  joined        First day of NADIA membership (YYYY-MM-DD). Papers published",
     "                before this date are ignored.",
     "  left          Last day of membership (YYYY-MM-DD), or null if still active.",
@@ -24,10 +25,15 @@
     "      here — until then their papers can never auto-commit.",
     "",
     "require_member_coauthor: when true, a name-based search only accepts a paper",
-    "      that also carries the ORCID of a member who has one. This is what keeps",
+    "      that also carries the ORCID of a member who has one. It applies only to",
+    "      members with no ORCID of their own. This is what keeps",
     "      'Wu, Y.' and 'Lin, Y.' from matching unrelated astronomers. The trade-off",
     "      is that a solo paper, or one with no ORCID-carrying member as co-author,",
     "      will be missed. Set to false to accept plain name matches.",
+    "",
+    "ignore: papers to never propose again, as DOIs or arXiv IDs, e.g.",
+    "      '10.1093/mnras/stag671' or '2612.03724'. Add a paper here when you reject",
+    "      it in the review PR; otherwise the next weekly run finds it again.",
     "",
     "restrict_to_astronomy: when true, only astronomy results are accepted",
     "      (ADS database:astronomy, arXiv astro-ph categories). This is what stops",
@@ -116,5 +122,6 @@
     }
   ],
   "require_member_coauthor": true,
-  "restrict_to_astronomy": true
+  "restrict_to_astronomy": true,
+  "ignore": []
 }
