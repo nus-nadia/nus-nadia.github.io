@@ -170,6 +170,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run static.yml --ref main
 
+      # GitHub disables scheduled workflows in a public repository after 60 days
+      # without activity. When the repository has been quiet for 45 days, commit
+      # the date of this check so the weekly search is not switched off. .github
+      # is not published, so this needs no Pages deploy.
+      - name: Record the check if the repository has been quiet
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          github.event.inputs.dry_run != 'true'
+        run: |
+          IDLE_DAYS=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          if [ "$IDLE_DAYS" -lt 45 ]; then
+            echo "Last commit was $IDLE_DAYS day(s) ago; nothing to do."
+            exit 0
+          fi
+          date -u +%Y-%m-%d > .github/last-publications-check.txt
+          git add .github/last-publications-check.txt
+          git commit -m "Record publications check after $IDLE_DAYS quiet days [automated]"
+          git push origin HEAD:main
+
       # ------------------------------------------------------------------
       # Uncertain entries: rolling review PR. Default branch only. Runs every
       # time, so entries already waiting on the branch always have an open PR.
